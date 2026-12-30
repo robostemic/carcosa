@@ -1,73 +1,80 @@
 #pragma once
 #include <Arduino.h>
-#include <SPI.h>
 #include <Wire.h>
+#include <SPI.h>
 #include <vl53l8cx.h>
 
-constexpr uint8_t MAX_TOF_SENSORS = 8;
-constexpr uint8_t MAX_ENCODERS = 4;
+constexpr uint8_t MAX_TOF_SENSORS = 4;
+constexpr uint8_t MAX_ENCODERS = 2;
+constexpr uint8_t MAX_ZONES = 64;
 
-struct ToFPinConfig {
-    uint8_t csPin;
-    uint8_t lpnPin;
-    uint8_t rstPin;
-    const char* frameId;
+struct ToFSensorSpec {
+    uint8_t cs_pin;
+    uint8_t lp_pin;
+    const char* frame_id;
 };
 
-struct EncoderChannelConfig {
-    // NOTE: &Wire, &Wire1, &Wire2
+struct EncoderSpec {
     TwoWire* bus;
-    // NOTE: "pan" or "tilt"
-    const char* label;
+    uint8_t i2c_addr;
+    const char* joint_name;
+    bool enabled;
 };
 
 struct SensorHubConfig {
-    const char* profileName = "custom";
+    const char* profile_name;
+    uint8_t num_tof;
+    ToFSensorSpec tof[MAX_TOF_SENSORS];
+    uint32_t spi_clock_hz;
+    uint8_t tof_resolution;
+    uint8_t tof_frequency_hz;
 
-    // VL53L8CX
-    SPIClass* spiBus = &SPI;
-    uint8_t tofCount = 0;
-    ToFPinConfig tofPins[MAX_TOF_SENSORS] = {};
-    uint8_t tofResolution = VL53L8CX_RESOLUTION_4X4;
-    uint8_t tofFreqHz = 15;
+    uint8_t num_encoders;
+    EncoderSpec encoders[MAX_ENCODERS];
+    uint32_t i2c_clock_hz;
+    uint32_t serial_baud;
 
-    // AS5600
-    uint8_t encoderCount = 0;
-    EncoderChannelConfig encoders[MAX_ENCODERS] = {};
-    uint16_t encoderRateHz = 100;
-
-
-    // NOTE: Single sensor bench test
-    static SensorHubConfig benchSingleToF(){
-        SensorHubConfig config;
-        config.tofCount = 1;
-        config.tofPins[0] = {10, 2, 3, "tof_bench_link"};
-        config.encoderCount = 0;
+    static SensorHubConfig makeBenchie(){
+        SensorHubConfig config{};
+        config.profile_name = "benchie";
+        config.num_tof = 1;
+        config.tof[0] = {10, 2, "tof_benchie_0_optical_frame"};
+        config.spi_clock_hz = 1000000;
+        config.tof_resolution = VL53L8CX_RESOLUTION_8X8;
+        config.tof_frequency_hz = 15;
+        config.num_encoders = 0;
+        config.i2c_clock_hz = 400000;
+        config.serial_baud = 921600;
         return config;
     }
 
-    // For Watcher's Semantic Navigation prototype
-    static SensorHubConfig semi() {
-        SensorHubConfig config;
-        config.profileName = "semi";
-        config.tofCount = 2;
-        config.tofPins[0] = {10, 2, 3, "tof_left_link"};
-        config.tofPins[1] = {9, 4, 5, "tof_right_link"};
-        config.encoderCount = 0;
+    static SensorHubConfig makeSemi(){
+        SensorHubConfig config{};
+        config.profile_name = "semi";
+        config.num_tof = 2;
+        config.tof[0] = {10, 2, "tof_left_optical_frame"};
+        config.tof[1] = {9, 4, "tof_right_optical_frame"};
+        config.spi_clock_hz = 4000000;
+        config.tof_resolution = VL53L8CX_RESOLUTION_8X8;
+        config.tof_frequency_hz = 15;
+        config.num_encoders = 0;
+        config.i2c_clock_hz = 400000;
+        config.serial_baud = 921600;
         return config;
     }
 
-    static SensorHubConfig wallops() {
-        SensorHubConfig config;
-        config.profileName = "wallops";
-        config.tofCount = 4;
-        config.tofPins[0] = {10, 2, 3, "tof_array_0_link"};
-        config.tofPins[1] = {9, 4, 5, "tof_array_1_link"};
-        config.tofPins[2] = {8, 6, 7, "tof_array_2_link"};
-        config.tofPins[3] = {24, 25, 26, "tof_array_3_link"};
-        config.encoderCount = 2;
-        config.encoders[0] = {&Wire, "pan_joint"};
-        config.encoders[1] = {&Wire1, "tilt_joint"};
+    static SensorHubConfig makeSemi(){
+        SensorHubConfig config{};
+        config.profile_name = "semi";
+        config.num_tof = 2;
+        config.tof[0] = {10, 2, "tof_left_optical_frame"};
+        config.tof[1] = {9, 4, "tof_right_optical_frame"};
+        config.spi_clock_hz = 4000000;
+        config.tof_resolution = VL53L8CX_RESOLUTION_8X8;
+        config.tof_frequency_hz = 15;
+        config.num_encoders = 0;
+        config.i2c_clock_hz = 400000;
+        config.serial_baud = 921600;
         return config;
     }
 };
