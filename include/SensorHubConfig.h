@@ -10,7 +10,7 @@ constexpr uint8_t MAX_ZONES = 64;
 
 // Setting hardware pins here to ensure sensors remain safe during reset
 constexpr uint8_t BOARD_ALL_CS[MAX_TOF_SENSORS] = {10, 9, 8, 24};
-constexpr uint8_t BOARD_ALL_LP[MAX_TOF_SENSORS] = {2, 5, 6, 25};
+constexpr uint8_t BOARD_ALL_LP[MAX_TOF_SENSORS] = {2, 4, 6, 25};
 
 
 struct ToFSensorSpec {
@@ -79,12 +79,12 @@ struct SensorHubConfig {
         config.tof[3] = {24, 25, "tof_3_optical_frame"};
         config.spi_clock_hz = 2500000;
         config.tof_resolution = VL53L8CX_RESOLUTION_8X8;
-        config.tof_frequency_hz = 15;
+        config.tof_frequency_hz = 5;
 
         config.num_encoders = 2;
         config.encoders[0] = {&Wire,  0x36, "pan_joint",  true};
         config.encoders[1] = {&Wire1, 0x36, "tilt_joint", true};
-        config.spi_clock_hz = 400000;
+        config.i2c_clock_hz = 400000;
         config.serial_baud = 921600;
         return config;
     }

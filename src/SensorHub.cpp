@@ -13,6 +13,7 @@ void SensorHub::update(){
     if (encoders_.count() > 0) {
         encoders_.readAll(enc_buf_);
     }
+
     for (uint8_t i = 0; i < tof_.count(); i++) {
         if (tof_.pollSensor(i, frame_buf_)) {
             publishToFrame(frame_buf_, enc_buf_);
