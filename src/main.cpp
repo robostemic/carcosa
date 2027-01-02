@@ -15,6 +15,7 @@ void setup() {
   Serial.begin(config.serial_baud);
   while (!Serial && millis() < 3000) {}
   delay(200);
+  Serial.println("Delay hit");
   hub.begin(config);
 }
 
